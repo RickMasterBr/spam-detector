@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detector de Spam IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #151412;
+      --color-surface: #1d1c1a;
+      --color-surface-2: #252320;
+      --color-border: oklch(from #ece8df l c h / 0.12);
+      --color-text: #ece8df;
+      --color-text-muted: #b2aea5;
+      --color-text-faint: #66635c;
+      --color-primary: #66a7ae;
+      --color-primary-hover: #87b8be;
+      --color-primary-text: #151412;
+      --color-success-bg: #253223;
+      --color-success: #92c26a;
+      --color-error-bg: #35232b;
+      --color-error: #e58ca2;
+      --color-neutral-bg: #263436;
+      --color-neutral: #66a7ae;
+      --font-body: 'Instrument Sans', system-ui, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --radius-md: 0.875rem;
+      --radius-lg: 1.25rem;
+      --radius-full: 9999px;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: var(--color-bg);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--color-text);
+      padding: 1.5rem;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: 0 24px 56px oklch(0 0 0 / 0.4);
+    }
+    .label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      letter-spacing: 0.02em;
+    }
+    .hint {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin-top: 0.25rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      resize: vertical;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-2);
+      color: var(--color-text);
+      font: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    textarea::placeholder { color: var(--color-text-faint); }
+    textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.18);
+    }
+    .actions { display: flex; gap: 0.75rem; }
+    button {
+      min-height: 44px;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-full);
+      border: none;
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-primary-text);
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary {
+      background: var(--color-surface-2);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+    .result {
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 130px;
+      justify-content: center;
+    }
+    .tag {
+      width: fit-content;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .tag-neutral { background: var(--color-neutral-bg); color: var(--color-neutral); }
+    .tag-spam { background: var(--color-error-bg); color: var(--color-error); }
+    .tag-legit { background: var(--color-success-bg); color: var(--color-success); }
+    .result h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 5vw, 1.9rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .result p {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      max-width: 100%;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.1s ease-in-out infinite;
+      margin-left: 3px;
+    }
+    .dot:nth-child(2) { animation-delay: .15s; }
+    .dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes pulse { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div>
+      <div class="label">Mensagem do email</div>
+      <p class="hint">Você pode testar frases promocionais, ofertas suspeitas, mensagens normais de trabalho ou conversas pessoais.</p>
+    </div>
+
+    <textarea id="emailInput" placeholder="Exemplo: WINNER!! You have been selected for a FREE prize. Call now to claim your reward."></textarea>
+
+    <div class="actions">
+      <button class="btn-primary" id="analyzeBtn">Analisar mensagem</button>
+      <button class="btn-secondary" id="clearBtn">Limpar</button>
+    </div>
+
+    <section class="result" id="resultCard" aria-live="polite">
+      <span class="tag tag-neutral" id="resultTag">Aguardando análise</span>
+      <h2 id="resultTitle">Digite um email para ver a classificação.</h2>
+      <p id="resultDesc">Cole o texto acima e clique em <strong>Analisar mensagem</strong> para obter o resultado.</p>
+    </section>
+  </div>
+
+  <script>
+    const input = document.getElementById('emailInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const tag = document.getElementById('resultTag');
+    const title = document.getElementById('resultTitle');
+    const desc = document.getElementById('resultDesc');
+
+    function setLoading() {
+      tag.className = 'tag tag-neutral';
+      tag.textContent = 'Processando';
+      title.innerHTML = 'Analisando<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+      desc.textContent = 'Aplicando limpeza de texto e classificação...';
+    }
+
+    function setResult(label, cleaned) {
+      if (label === 'SPAM') {
+        tag.className = 'tag tag-spam';
+        tag.textContent = 'SPAM';
+        title.textContent = 'A mensagem foi classificada como spam.';
+        desc.textContent = `Foram detectados sinais comuns de propaganda suspeita, urgência artificial ou tentativa de indução ao clique. Texto processado: "${cleaned.slice(0, 120)}${cleaned.length > 120 ? '…' : ''}".`;
+      } else {
+        tag.className = 'tag tag-legit';
+        tag.textContent = 'LEGÍTIMO';
+        title.textContent = 'A mensagem foi classificada como legítima.';
+        desc.textContent = `O conteúdo parece mais próximo de uma comunicação normal. Texto processado: "${cleaned.slice(0, 120)}${cleaned.length > 120 ? '…' : ''}".`;
+      }
+    }
+
+    function setError(msg) {
+      tag.className = 'tag tag-neutral';
+      tag.textContent = 'Erro';
+      title.textContent = 'Não foi possível classificar.';
+      desc.textContent = msg;
+    }
+
+    analyzeBtn.addEventListener('click', async () => {
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      setLoading();
+      try {
+        const res = await fetch('/classify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (data.error) { setError(data.error); return; }
+        setResult(data.label, data.cleaned);
+      } catch (e) {
+        setError('Erro de conexão com o servidor Flask.');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      tag.className = 'tag tag-neutral';
+      tag.textContent = 'Aguardando análise';
+      title.textContent = 'Digite um email para ver a classificação.';
+      desc.innerHTML = 'Cole o texto acima e clique em <strong>Analisar mensagem</strong> para obter o resultado.';
+      input.focus();
+    });
+
+    input.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') analyzeBtn.click();
+    });
+  </script>
+</body>
+</html>
